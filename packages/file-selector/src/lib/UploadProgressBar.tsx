@@ -34,6 +34,23 @@ type ErrorMapping = {
 };
 
 /**
+ * Known error messages from @availity/upload-core that should be shown as-is.
+ * These are intentional, user-facing messages that should not be transformed.
+ */
+const KNOWN_UPLOAD_CORE_MESSAGES = [
+  'Incorrect password',
+  'Maximum password attempts reached',
+  'Encrypted files require a password',
+  'Decrypting file',
+  'Failed AV scan',
+  'File upload rejected',
+  'Document is too large',
+  'File name contains characters not allowed',
+  'preStart validation failed',
+  'AV scan timed out, max retries exceeded',
+];
+
+/**
  * These errors are separate from the errors associated with ErrorAlert.
  * These are errors received in the response from vault.
  */
@@ -42,9 +59,18 @@ const ERROR_MAPPINGS: ErrorMapping[] = [
     pattern: /but has an extension for/i,
     friendlyMessage: 'File format does not match file extension.',
   },
+  {
+    pattern: /tus: failed to upload/i,
+    friendlyMessage: 'Oops! There was an issue trying to upload your attachment.',
+  },
 ];
 
 const friendlyErrorMessage = (errorMessage: string): string => {
+  // Preserve known upload-core messages without transformation
+  if (KNOWN_UPLOAD_CORE_MESSAGES.some((msg) => errorMessage.includes(msg))) {
+    return errorMessage;
+  }
+
   const mapping = ERROR_MAPPINGS.find(({ pattern }) => pattern.test(errorMessage));
   return mapping ? mapping.friendlyMessage : errorMessage;
 };
